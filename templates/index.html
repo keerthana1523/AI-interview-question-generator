@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Interview Question Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🤖</span>
+        <span class="logo-text">InterviewAI</span>
+      </div>
+      <p class="header-tagline">Personalised interview questions powered by AI</p>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ── Left panel: Inputs ── -->
+    <section class="panel panel-input" aria-label="Input configuration">
+      <h2 class="panel-title">Configure Your Session</h2>
+
+      <!-- Step 1 – Upload resume -->
+      <div class="step-card" id="step-upload">
+        <div class="step-header">
+          <span class="step-badge">1</span>
+          <h3>Upload Your Resume</h3>
+        </div>
+        <div
+          class="drop-zone"
+          id="dropZone"
+          role="button"
+          tabindex="0"
+          aria-label="Upload resume – drag and drop or click to browse"
+        >
+          <div class="drop-zone-content" id="dropZoneContent">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+              <polyline points="16 12 12 8 8 12" />
+              <line x1="12" y1="8" x2="12" y2="20" />
+            </svg>
+            <p class="drop-label">Drag &amp; drop your resume here</p>
+            <p class="drop-sub">or <span class="drop-link">browse files</span></p>
+            <p class="drop-hint">PDF or DOCX · max 5 MB</p>
+          </div>
+          <input type="file" id="resumeInput" accept=".pdf,.docx" hidden />
+        </div>
+
+        <!-- File selected state -->
+        <div class="file-info hidden" id="fileInfo">
+          <span class="file-icon">📄</span>
+          <span class="file-name" id="fileName"></span>
+          <button class="btn-icon remove-file" id="removeFile" aria-label="Remove file" title="Remove">✕</button>
+        </div>
+
+        <!-- Upload progress -->
+        <div class="progress-bar hidden" id="uploadProgress">
+          <div class="progress-fill" id="uploadFill"></div>
+        </div>
+
+        <!-- Resume preview -->
+        <div class="resume-preview hidden" id="resumePreview">
+          <p class="preview-label">Resume preview</p>
+          <pre class="preview-text" id="previewText"></pre>
+        </div>
+      </div>
+
+      <!-- Step 2 – Job role -->
+      <div class="step-card" id="step-role">
+        <div class="step-header">
+          <span class="step-badge">2</span>
+          <h3>Select Job Role</h3>
+        </div>
+        <div class="select-wrapper">
+          <select id="jobRole" class="select-input" aria-label="Select job role">
+            <option value="">— Choose a role —</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Step 3 – Question counts -->
+      <div class="step-card" id="step-counts">
+        <div class="step-header">
+          <span class="step-badge">3</span>
+          <h3>Customise Questions</h3>
+        </div>
+        <div class="counts-grid">
+          <label class="count-label" for="numTechnical">
+            <span>Technical</span>
+            <div class="count-control">
+              <button class="count-btn" data-target="numTechnical" data-dir="-1" aria-label="Decrease technical count">−</button>
+              <input type="number" id="numTechnical" class="count-input" value="5" min="1" max="10" aria-label="Number of technical questions" />
+              <button class="count-btn" data-target="numTechnical" data-dir="1" aria-label="Increase technical count">+</button>
+            </div>
+          </label>
+          <label class="count-label" for="numHR">
+            <span>HR / Behavioural</span>
+            <div class="count-control">
+              <button class="count-btn" data-target="numHR" data-dir="-1" aria-label="Decrease HR count">−</button>
+              <input type="number" id="numHR" class="count-input" value="5" min="1" max="10" aria-label="Number of HR questions" />
+              <button class="count-btn" data-target="numHR" data-dir="1" aria-label="Increase HR count">+</button>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Generate button -->
+      <button class="btn-generate" id="generateBtn" disabled>
+        <span class="btn-text">Generate Questions</span>
+        <span class="btn-spinner hidden" aria-hidden="true"></span>
+      </button>
+
+      <p class="error-msg hidden" id="errorMsg" role="alert"></p>
+    </section>
+
+    <!-- ── Right panel: Results ── -->
+    <section class="panel panel-output" aria-label="Generated questions">
+      <div class="output-header">
+        <h2 class="panel-title">Generated Questions</h2>
+        <div class="output-actions hidden" id="outputActions">
+          <button class="btn-action" id="copyBtn" title="Copy to clipboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+            </svg>
+            Copy
+          </button>
+          <button class="btn-action" id="downloadBtn" title="Download as text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download
+          </button>
+          <button class="btn-action" id="regenerateBtn" title="Re-generate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" />
+            </svg>
+            Regenerate
+          </button>
+        </div>
+      </div>
+
+      <!-- Placeholder state -->
+      <div class="output-placeholder" id="outputPlaceholder">
+        <div class="placeholder-icon">💡</div>
+        <p class="placeholder-title">Your questions will appear here</p>
+        <p class="placeholder-sub">
+          Upload your resume, choose a job role, and hit <strong>Generate Questions</strong>.
+        </p>
+      </div>
+
+      <!-- Loading state -->
+      <div class="output-loading hidden" id="outputLoading" aria-live="polite" aria-label="Generating questions">
+        <div class="loading-animation">
+          <span></span><span></span><span></span>
+        </div>
+        <p>Analysing your resume and crafting personalised questions…</p>
+      </div>
+
+      <!-- Questions output -->
+      <div class="questions-container hidden" id="questionsContainer">
+        <div id="questionsOutput" class="questions-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built with ❤️ using Flask &amp; Google Gemini · <a href="https://github.com/keerthana1523/AI-interview-question-generator" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

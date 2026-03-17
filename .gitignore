@@ -1,3 +1,7 @@
+# Uploaded resume files (keep directory but ignore its contents)
+uploads/*
+!uploads/.gitkeep
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
